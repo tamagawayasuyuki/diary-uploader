@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ボイス日記 → Drive</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b6cb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ボイス日記">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>ボイス日記 → Drive</h1>
+  <button id="settingsToggle" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
+</header>
+
+<main>
+
+  <section id="settingsPanel" class="card" hidden>
+    <h2>設定(初回のみ)</h2>
+    <p class="hint">Google Cloud Console で発行した OAuth クライアントID と APIキーを入力してください。手順は同梱の README.md を参照してください。</p>
+
+    <label>OAuth クライアントID
+      <input type="text" id="clientIdInput" placeholder="xxxxxxxx.apps.googleusercontent.com">
+    </label>
+    <label>APIキー
+      <input type="text" id="apiKeyInput" placeholder="AIza...">
+    </label>
+    <button id="saveSettingsBtn" class="primary-btn">保存</button>
+    <p id="settingsSavedMsg" class="hint" hidden>保存しました。</p>
+  </section>
+
+  <section class="card">
+    <h2>Googleアカウント</h2>
+    <div class="row">
+      <span id="authStatus">未ログイン</span>
+      <button id="signInBtn" class="primary-btn">Googleでログイン</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>保存先フォルダ</h2>
+    <div class="row">
+      <span id="folderStatus">未設定</span>
+      <button id="pickFolderBtn" class="secondary-btn" disabled>フォルダを選択</button>
+    </div>
+    <p class="hint">日記の音声を保存する Google Drive フォルダを選択してください。</p>
+  </section>
+
+  <section class="card">
+    <h2>日記の日付</h2>
+    <input type="date" id="diaryDate">
+  </section>
+
+  <section class="card">
+    <h2>録音</h2>
+    <div class="record-controls">
+      <button id="recordBtn" class="record-btn">● 録音開始</button>
+      <button id="stopBtn" class="record-btn" hidden>■ 停止</button>
+      <span id="recordTimer">00:00</span>
+    </div>
+
+    <div id="previewArea" hidden>
+      <audio id="previewPlayer" controls></audio>
+      <div class="row">
+        <button id="reRecordBtn" class="secondary-btn">録り直す</button>
+        <button id="uploadBtn" class="primary-btn">Driveに保存</button>
+      </div>
+    </div>
+
+    <p id="statusMsg" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2>保存履歴</h2>
+    <ul id="historyList" class="history-list"></ul>
+  </section>
+
+</main>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<script src="lame.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
