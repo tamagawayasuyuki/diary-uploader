@@ -383,6 +383,8 @@ stopBtn.addEventListener('click', () => {
 
   if (currentStream) currentStream.getTracks().forEach((t) => t.stop());
   if (audioContext) audioContext.close().catch(() => {});
+
+  saveRecording();
 });
 
 reRecordBtn.addEventListener('click', () => {
@@ -432,7 +434,7 @@ async function uploadToDrive(blob, fileName, folderId, token) {
   return res.json();
 }
 
-uploadBtn.addEventListener('click', async () => {
+async function saveRecording() {
   if (!recordedBlob) {
     setStatus('録音がありません。', true);
     return;
@@ -465,12 +467,14 @@ uploadBtn.addEventListener('click', async () => {
     recordedBlob = null;
     recordTimer.textContent = '00:00';
   } catch (e) {
-    setStatus('アップロードに失敗しました: ' + e.message, true);
+    setStatus('アップロードに失敗しました: ' + e.message + ' 「Driveに保存」で再試行できます。', true);
     addHistoryEntry({ date: dateStr, fileName, status: 'error' });
   } finally {
     uploadBtn.disabled = false;
   }
-});
+}
+
+uploadBtn.addEventListener('click', saveRecording);
 
 /* ------------------------------------------------------------------ *
  * Service Worker の後始末                                             *
