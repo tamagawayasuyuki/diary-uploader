@@ -76,6 +76,12 @@ function localDateString(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+function localTimeString(d = new Date()) {
+  const h = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${h}${min}`;
+}
+
 diaryDate.value = localDateString();
 clientIdInput.value = settings.clientId || '';
 apiKeyInput.value = settings.apiKey || '';
@@ -437,7 +443,8 @@ uploadBtn.addEventListener('click', async () => {
   }
 
   const dateStr = diaryDate.value || localDateString();
-  const fileName = `${dateStr.replace(/-/g, '')}.mp3`;
+  const timeStr = localTimeString(new Date(recordStartedAt));
+  const fileName = `${dateStr.replace(/-/g, '')}_${timeStr}.mp3`;
 
   uploadBtn.disabled = true;
   setStatus('アップロード中...');
