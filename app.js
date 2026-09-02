@@ -44,6 +44,7 @@ const settingsToggle = el('settingsToggle');
 const settingsPanel = el('settingsPanel');
 const clientIdInput = el('clientIdInput');
 const apiKeyInput = el('apiKeyInput');
+const geminiApiKeyInput = el('geminiApiKeyInput');
 const saveSettingsBtn = el('saveSettingsBtn');
 const settingsSavedMsg = el('settingsSavedMsg');
 
@@ -85,6 +86,7 @@ function localTimeString(d = new Date()) {
 diaryDate.value = localDateString();
 clientIdInput.value = settings.clientId || '';
 apiKeyInput.value = settings.apiKey || '';
+geminiApiKeyInput.value = settings.geminiApiKey || '';
 
 if (!settings.clientId || !settings.apiKey) {
   settingsPanel.hidden = false;
@@ -100,6 +102,7 @@ settingsToggle.addEventListener('click', () => {
 saveSettingsBtn.addEventListener('click', () => {
   settings.clientId = clientIdInput.value.trim();
   settings.apiKey = apiKeyInput.value.trim();
+  settings.geminiApiKey = geminiApiKeyInput.value.trim();
   saveSettingsToStorage(settings);
   settingsSavedMsg.hidden = false;
   setTimeout(() => { settingsSavedMsg.hidden = true; }, 2000);
@@ -434,6 +437,120 @@ async function uploadToDrive(blob, fileName, folderId, token) {
   return res.json();
 }
 
+/* ------------------------------------------------------------------ *
+ * Gemini API による文字起こし                                          *
+ * ------------------------------------------------------------------ */
+
+const GEMINI_MODEL = 'gemini-3.7-flash';
+
+async function blobToBase64(blob) {
+  const buffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function transcribeAudio(blob, apiKey) {
+  const base64Audio = await blobToBase64(blob);
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: 'この音声を一字一句そのまま日本語で文字起こししてください。文字起こし結果のテキストのみを出力し、前置きや説明は不要です。',
+              },
+              { inlineData: { mimeType: blob.type || 'audio/mpeg', data: base64Audio } },
+            ],
+          },
+        ],
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Gemini API failed (${res.status}): ${text}`);
+  }
+  const data = await res.json();
+  const parts = data.candidates && data.candidates[0] && data.candidates[0].content
+    ? data.candidates[0].content.parts || []
+    : [];
+  const transcript = parts.map((p) => p.text || '').join('').trim();
+  if (!transcript) {
+    throw new Error('文字起こし結果が空でした');
+  }
+  return transcript;
+}
+
+const TRANSCRIPT_FOLDER_NAME = '文字起こし';
+
+async function ensureTranscriptFolder(token) {
+  if (settings.transcriptFolderId) return settings.transcriptFolderId;
+
+  const query = encodeURIComponent(
+    `'${settings.folderId}' in parents and name = '${TRANSCRIPT_FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`
+  );
+  const listRes = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`,
+    { headers: { Authorization: 'Bearer ' + token } }
+  );
+  if (listRes.ok) {
+    const listData = await listRes.json();
+    if (listData.files && listData.files.length > 0) {
+      settings.transcriptFolderId = listData.files[0].id;
+      saveSettingsToStorage(settings);
+      return settings.transcriptFolderId;
+    }
+  }
+
+  const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: TRANSCRIPT_FOLDER_NAME,
+      mimeType: 'application/vnd.google-apps.folder',
+      parents: [settings.folderId],
+    }),
+  });
+  if (!createRes.ok) {
+    const text = await createRes.text();
+    throw new Error(`文字起こしフォルダの作成に失敗 (${createRes.status}): ${text}`);
+  }
+  const createData = await createRes.json();
+  settings.transcriptFolderId = createData.id;
+  saveSettingsToStorage(settings);
+  return settings.transcriptFolderId;
+}
+
+async function transcribeAndSave(audioBlob, dateStr, timeStr, token) {
+  setStatus('文字起こし中...');
+  try {
+    const transcript = await transcribeAudio(audioBlob, settings.geminiApiKey);
+    const folderId = await ensureTranscriptFolder(token);
+    const textBlob = new Blob([transcript], { type: 'text/plain' });
+    const textFileName = `${dateStr.replace(/-/g, '')}_${timeStr}.txt`;
+    const textResult = await uploadToDrive(textBlob, textFileName, folderId, token);
+    setStatus(`文字起こしも保存しました: ${textResult.name}`);
+  } catch (e) {
+    setStatus('文字起こしに失敗しました(音声は保存済みです): ' + e.message, true);
+  }
+}
+
 async function saveRecording() {
   if (!recordedBlob) {
     setStatus('録音がありません。', true);
@@ -447,6 +564,7 @@ async function saveRecording() {
   const dateStr = diaryDate.value || localDateString();
   const timeStr = localTimeString(new Date(recordStartedAt));
   const fileName = `${dateStr.replace(/-/g, '')}_${timeStr}.mp3`;
+  const audioBlob = recordedBlob;
 
   uploadBtn.disabled = true;
   setStatus('アップロード中...');
@@ -455,7 +573,7 @@ async function saveRecording() {
     const token = await getAccessToken({ interactive: false }).catch(() =>
       getAccessToken({ interactive: true })
     );
-    const result = await uploadToDrive(recordedBlob, fileName, settings.folderId, token);
+    const result = await uploadToDrive(audioBlob, fileName, settings.folderId, token);
     setStatus(`保存しました: ${result.name}`);
     addHistoryEntry({
       date: dateStr,
@@ -466,6 +584,12 @@ async function saveRecording() {
     previewArea.hidden = true;
     recordedBlob = null;
     recordTimer.textContent = '00:00';
+
+    if (settings.geminiApiKey) {
+      transcribeAndSave(audioBlob, dateStr, timeStr, token).catch((e) => {
+        console.error('transcribe error', e);
+      });
+    }
   } catch (e) {
     setStatus('アップロードに失敗しました: ' + e.message + ' 「Driveに保存」で再試行できます。', true);
     addHistoryEntry({ date: dateStr, fileName, status: 'error' });
