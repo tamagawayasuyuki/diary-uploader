@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボイス日記アップローダー プライバシーポリシー</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-soft: #f1eee6;
+    --text: #23262b;
+    --muted: #5c6270;
+    --accent: #2b6cb0;
+    --accent-soft: #e8f0fa;
+    --accent-ink: #1f4d80;
+    --border: #e3e0d6;
+    --rule: #d8d4c8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #191b1f;
+      --surface: #212429;
+      --surface-soft: #262a30;
+      --text: #eceef1;
+      --muted: #a2a8b3;
+      --accent: #6ea8e0;
+      --accent-soft: #223148;
+      --accent-ink: #bcd7f5;
+      --border: #33373f;
+      --rule: #34383f;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #191b1f;
+    --surface: #212429;
+    --surface-soft: #262a30;
+    --text: #eceef1;
+    --muted: #a2a8b3;
+    --accent: #6ea8e0;
+    --accent-soft: #223148;
+    --accent-ink: #bcd7f5;
+    --border: #33373f;
+    --rule: #34383f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2 {
+    font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+    text-wrap: balance;
+    color: var(--text);
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 5rem;
+  }
+
+  header.doc-head {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 0.6rem;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.15rem);
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    line-height: 1.4;
+  }
+
+  .meta {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .abstract {
+    margin-top: 1.75rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    padding: 1.1rem 1.3rem;
+  }
+
+  .abstract p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+
+  .abstract p + p { margin-top: 0.6rem; }
+
+  .abstract .en-label {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-ink);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  nav.toc {
+    margin: 2.5rem 0;
+    padding: 1.25rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  nav.toc p {
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  nav.toc ol {
+    margin: 0;
+    padding-left: 1.3rem;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  nav.toc li { margin-bottom: 0.45rem; break-inside: avoid; }
+
+  nav.toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  nav.toc a:hover, nav.toc a:focus-visible {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent);
+  }
+
+  section {
+    margin-top: 2.75rem;
+    padding-top: 2.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  section:first-of-type {
+    margin-top: 3rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  h2 .num {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 0.1rem 0.5rem;
+  }
+
+  p { margin: 0 0 1rem; max-width: 62ch; }
+
+  ul, ol.plain { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 62ch; }
+  li { margin-bottom: 0.5rem; }
+
+  .scope-table {
+    width: 100%;
+    max-width: 62ch;
+    border-collapse: collapse;
+    margin: 1rem 0 1.4rem;
+    font-size: 0.92rem;
+  }
+
+  .scope-table th, .scope-table td {
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .scope-table th {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--surface-soft);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  a { color: var(--accent-ink); }
+
+  .not-collected {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    max-width: 62ch;
+  }
+
+  .not-collected ul { margin: 0; padding-left: 1.2rem; }
+
+  footer.doc-foot {
+    margin-top: 3.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 520px) {
+    nav.toc ol { columns: 1; }
+  }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="doc-head">
+    <p class="eyebrow">Privacy Policy</p>
+    <h1>ボイス日記アップローダー<br>プライバシーポリシー</h1>
+    <p class="meta">最終更新日: 2026年9月6日 / 提供者: 玉川泰行(個人開発)</p>
+
+    <div class="abstract">
+      <span class="en-label">Summary in English</span>
+      <p><strong>Voice Diary Uploader</strong> is a client-only iOS/Android app with no backend server. It uses your Google account (via OAuth) only to let you record a voice memo and save it directly to a Google Drive folder you choose. The app can only create files it uploads itself (<code>drive.file</code> scope) and can only read folder <em>names</em> to build the folder picker (<code>drive.metadata.readonly</code> scope) — it never reads the contents of your other files. All app settings and upload history are stored locally on your device only.</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <p>目次</p>
+    <ol>
+      <li><a href="#scope">1. このポリシーの対象</a></li>
+      <li><a href="#drive">2. Google Driveへのアクセス</a></li>
+      <li><a href="#local">3. 端末内に保存する情報</a></li>
+      <li><a href="#not-collected">4. 取得・収集していない情報</a></li>
+      <li><a href="#mic">5. マイクの使用</a></li>
+      <li><a href="#third-party">6. 第三者サービス</a></li>
+      <li><a href="#delete">7. データの削除方法</a></li>
+      <li><a href="#children">8. お子様のプライバシー</a></li>
+      <li><a href="#changes">9. このポリシーの変更</a></li>
+      <li><a href="#contact">10. お問い合わせ</a></li>
+    </ol>
+  </nav>
+
+  <section id="scope">
+    <h2><span class="num">01</span>このポリシーの対象</h2>
+    <p>
+      本ポリシーは、玉川泰行が個人で開発・提供するモバイルアプリ「ボイス日記アップローダー」
+      (iOS: <code>org.snok.diaryuploader</code>、以下「本アプリ」)における、
+      利用者の情報の取り扱いについて説明するものです。
+    </p>
+    <p>
+      本アプリは、録音した音声日記をご自身のGoogle Driveへワンタップで保存するためのツールです。
+      本アプリの運営者が管理するサーバーは存在せず、音声データや設定はお使いの端末とGoogleのサーバーの間で
+      直接やり取りされます。開発者が利用者の音声ファイルやDrive上のデータを閲覧・取得することはありません。
+    </p>
+  </section>
+
+  <section id="drive">
+    <h2><span class="num">02</span>Google Driveへのアクセス</h2>
+    <p>
+      本アプリは、Googleアカウントでのログイン(OAuth 2.0)時に、以下の2つの権限(スコープ)のみを要求します。
+      いずれも必要最小限の範囲に限定されています。
+    </p>
+    <table class="scope-table">
+      <thead>
+        <tr><th>スコープ</th><th>用途</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>drive.file</code></td>
+          <td>
+            本アプリで録音した音声ファイルを、利用者が選択したフォルダへアップロードするため。
+            このスコープでは、<strong>本アプリ自身が作成したファイルにしかアクセスできません</strong>。
+          </td>
+        </tr>
+        <tr>
+          <td><code>drive.metadata.readonly</code></td>
+          <td>
+            保存先フォルダを選ぶ画面で、Drive内のフォルダ<strong>名と階層構造のみ</strong>を表示するため。
+            このスコープでは<strong>ファイルの中身を読み取ることはできません</strong>。
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      これらのアクセスによって取得した情報(アクセストークン、フォルダ名・IDなど)は、
+      本アプリを実行している端末上でのみ処理され、開発者のサーバーには一切送信されません
+      (前述の通り、本アプリにはサーバー自体が存在しません)。
+    </p>
+  </section>
+
+  <section id="local">
+    <h2><span class="num">03</span>端末内に保存する情報</h2>
+    <p>本アプリは、以下の情報のみをお使いの端末内(アプリのローカルストレージ)に保存します。外部には送信されません。</p>
+    <ul>
+      <li>Google OAuthのアクセストークン(有効期限の間のみ、端末内で一時的に保持)</li>
+      <li>保存先として選択したGoogle Driveフォルダの名前とID</li>
+      <li>アップロード履歴(日付・ファイル名・Drive上のリンク)</li>
+      <li>直近の日記の日付欄の入力内容</li>
+    </ul>
+    <p>これらはアプリをアンインストールすると端末から完全に削除されます。</p>
+  </section>
+
+  <section id="not-collected">
+    <h2><span class="num">04</span>取得・収集していない情報</h2>
+    <div class="not-collected">
+      <ul>
+        <li>録音した音声ファイルの内容(アップロード後は利用者自身のGoogle Drive上にのみ存在します)</li>
+        <li>Drive上の、本アプリで作成していない他のファイルの内容</li>
+        <li>氏名・メールアドレス等の個人情報(Googleアカウントの認証情報自体は開発者側に渡りません)</li>
+        <li>利用状況の分析データ、広告識別子、トラッキングCookie等(アナリティクスや広告SDKは組み込んでいません)</li>
+        <li>位置情報</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="mic">
+    <h2><span class="num">05</span>マイクの使用</h2>
+    <p>
+      本アプリは、日記を録音するためにOSのマイク使用許可を求めます。録音した音声は端末内で
+      MP3形式にエンコードされた後、利用者が選択したGoogle Driveフォルダへ直接アップロードされます。
+      音声データが開発者側のサーバーを経由することはありません。
+    </p>
+  </section>
+
+  <section id="third-party">
+    <h2><span class="num">06</span>第三者サービス</h2>
+    <p>
+      本アプリが通信する第三者サービスはGoogle(Google Sign-In および Google Drive API)のみです。
+      Google側での情報の取り扱いについては、
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a>
+      をご確認ください。
+    </p>
+  </section>
+
+  <section id="delete">
+    <h2><span class="num">07</span>データの削除方法</h2>
+    <ul>
+      <li><strong>端末内のデータ</strong>: 本アプリをアンインストールすることで完全に削除されます。</li>
+      <li>
+        <strong>Googleアカウントへのアクセス許可</strong>:
+        <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Googleアカウントの「サードパーティ製アプリとサービス」設定</a>
+        から、いつでも本アプリのアクセス権限を取り消すことができます。
+      </li>
+      <li><strong>Google Drive上の音声ファイル</strong>: 通常のGoogle Driveの操作でいつでも削除できます。</li>
+    </ul>
+  </section>
+
+  <section id="children">
+    <h2><span class="num">08</span>お子様のプライバシー</h2>
+    <p>
+      本アプリは一般利用者向けのツールであり、13歳未満のお子様を対象としたものではありません。
+      13歳未満のお子様から意図的に個人情報を収集することはありません。
+    </p>
+  </section>
+
+  <section id="changes">
+    <h2><span class="num">09</span>このポリシーの変更</h2>
+    <p>
+      法令の変更やアプリの機能追加に伴い、本ポリシーの内容を変更する場合があります。
+      重要な変更がある場合は、本ページの「最終更新日」を更新してお知らせします。
+    </p>
+  </section>
+
+  <section id="contact">
+    <h2><span class="num">10</span>お問い合わせ</h2>
+    <p>
+      本アプリのプライバシーに関するご質問・お問い合わせは、以下の連絡先までお願いいたします。
+    </p>
+    <p>
+      開発者: 玉川泰行<br>
+      メール: <a href="mailto:tamagawa.yasuyuki@snok.org">tamagawa.yasuyuki@snok.org</a>
+    </p>
+  </section>
+
+  <footer class="doc-foot">
+    <p>ボイス日記アップローダー(org.snok.diaryuploader) — 個人開発アプリ</p>
+  </footer>
+</div>
+</body>
+</html>
